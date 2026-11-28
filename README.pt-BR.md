@@ -6,7 +6,7 @@ Um app web instalável (PWA) que compara fretes do **Euro Truck Simulator 2** e 
 
 > **Projeto de fã não oficial.** Sem vínculo, aprovação ou conexão com a SCS Software. *Euro Truck Simulator 2* e *American Truck Simulator* são marcas de seus respectivos proprietários. Este projeto não usa logotipos nem artes oficiais.
 
-**App online:** `https://SEU-USUARIO.github.io/freight-compare/` (troque pelo seu endereço depois de publicar)
+**App online:** `https://hallen013.github.io/freight-compare/` (troque pelo seu endereço depois de publicar)
 
 ## 1. O que o app faz
 
