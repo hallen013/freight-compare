@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Freight Compare — ETS2 &amp; ATS</title>
+  <meta name="description" content="Compare Euro Truck Simulator 2 and American Truck Simulator freight jobs and find the most profitable one per real-world hour. Unofficial fan project.">
+
+  <meta name="theme-color" content="#0f1216">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Freight Compare">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap">
+      <h1 id="appTitle" data-i18n="appTitle">Freight Compare</h1>
+      <p id="appSubtitle" class="subtitle" data-i18n="appSubtitle"></p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- SETTINGS -->
+    <details id="settings" class="panel settings" open>
+      <summary><span data-i18n="settings">Settings</span></summary>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label for="setLang" data-i18n="language">Language</label>
+          <select id="setLang">
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="en-US">English (US)</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="setScale" data-i18n="timeScale">Time scale</label>
+          <div class="input-suffix">
+            <input id="setScale" type="number" inputmode="decimal" step="any" min="0.1" placeholder="4">
+            <span data-i18n="secondsShort">sec</span>
+          </div>
+          <small class="hint" data-i18n="timeScaleHint"></small>
+        </div>
+
+        <div class="field">
+          <label for="setUnits" data-i18n="units">Units</label>
+          <select id="setUnits">
+            <option value="metric" data-i18n="unitsMetric">Metric (km, L)</option>
+            <option value="imperial" data-i18n="unitsImperial">Imperial (mi, gal)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="setCurrency" data-i18n="currency">Currency</label>
+          <select id="setCurrency">
+            <option value="EUR">€</option>
+            <option value="USD">US$</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="fuel">
+        <legend data-i18n="fuelTitle">Fuel (optional)</legend>
+        <p class="hint" data-i18n="fuelHint"></p>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="setFuelCons" id="lblFuelCons"></label>
+            <input id="setFuelCons" type="number" inputmode="decimal" step="any" min="0">
+          </div>
+          <div class="field">
+            <label for="setFuelPrice" id="lblFuelPrice"></label>
+            <input id="setFuelPrice" type="number" inputmode="decimal" step="any" min="0">
+          </div>
+        </div>
+      </fieldset>
+    </details>
+
+    <!-- TRIPS -->
+    <section class="trips-area" aria-labelledby="tripsTitle">
+      <div class="section-head">
+        <h2 id="tripsTitle" data-i18n="trips">Trips</h2>
+        <div class="actions">
+          <button type="button" id="btnClear" class="btn btn-ghost" data-i18n="clearTrips">Clear all</button>
+          <button type="button" id="btnAdd" class="btn btn-primary" data-i18n="addTrip">Add trip</button>
+        </div>
+      </div>
+
+      <div id="trips" class="trips"></div>
+
+      <section id="ranking" class="panel ranking" aria-labelledby="rankingTitle" hidden>
+        <h2 id="rankingTitle" data-i18n="ranking">Ranking</h2>
+        <p id="rankingBy" class="hint"></p>
+        <ol id="rankingList" class="ranking-list"></ol>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <p id="disclaimer" data-i18n="disclaimer"></p>
+      <p class="small"><span data-i18n="license">MIT License</span></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">This app needs JavaScript enabled.</p></noscript>
+
+  <script src="locales/pt-BR.js"></script>
+  <script src="locales/en-US.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

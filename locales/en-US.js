@@ -1,0 +1,62 @@
+/* Interface texts — English (US). To fix a text or add a language, copy this file,
+   translate the values (never the keys), and register it in js/app.js and sw.js. */
+(window.LOCALES = window.LOCALES || {})['en-US'] = {
+  appTitle: 'Freight Compare',
+  appSubtitle: 'Find the most profitable job per real-world hour — ETS2 & ATS',
+
+  settings: 'Settings',
+  language: 'Language',
+  timeScale: 'Time scale',
+  timeScaleHint: 'Real seconds that equal 1 game minute',
+  secondsShort: 'sec',
+  units: 'Units',
+  unitsMetric: 'Metric (km, L)',
+  unitsImperial: 'Imperial (mi, gal)',
+  currency: 'Currency',
+  fuelTitle: 'Fuel (optional)',
+  fuelHint: 'Fill in both fields to include fuel cost and profit. Leave empty to compare by freight value only.',
+  consumptionMetric: 'Average consumption (L/100 km)',
+  consumptionImperial: 'Average consumption (mpg)',
+  priceMetric: 'Fuel price (per liter)',
+  priceImperial: 'Fuel price (per gallon)',
+
+  trips: 'Trips',
+  addTrip: 'Add trip',
+  removeTrip: 'Remove',
+  removeTripLabel: 'Remove trip {n}',
+  clearTrips: 'Clear all',
+  clearConfirm: 'Clear all trips?',
+  tripN: 'Trip {n}',
+
+  distance: 'Distance ({unit})',
+  freight: 'Freight value ({currency})',
+  travelTime: 'Travel time (in game)',
+  pickupTime: 'Time to the cargo (in game)',
+  optional: 'optional',
+  hoursShort: 'h',
+  minutesShort: 'min',
+  hoursLabel: 'Hours',
+  minutesLabel: 'Minutes',
+
+  fillRequired: 'Fill in distance, freight value and travel time to see the results.',
+
+  badgeBest: 'Most profitable',
+  rankBadge: '#{n}',
+  realTime: 'Total real time',
+  perDistance: 'Value per {unit}',
+  perHour: 'Value per real hour',
+  fuelUsed: 'Fuel used',
+  fuelCost: 'Fuel cost',
+  profit: 'Profit',
+  profitPerDistance: 'Profit per {unit}',
+  profitPerHour: 'Profit per real hour',
+
+  ranking: 'Ranking',
+  rankingByValue: 'Sorted by value per real hour',
+  rankingByProfit: 'Sorted by profit per real hour',
+  percentOfBest: '{p}% of the best',
+  bestLabel: 'best',
+
+  disclaimer: 'Unofficial fan project. Not affiliated with, endorsed by or connected to SCS Software. Euro Truck Simulator 2 and American Truck Simulator are trademarks of their respective owners. No official logos or artwork are used.',
+  license: 'MIT License'
+};

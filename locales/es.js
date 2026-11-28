@@ -1,0 +1,62 @@
+/* Textos de la interfaz — Español. Para corregir un texto o crear un idioma nuevo,
+   copia este archivo, traduce los valores (nunca las claves) y regístralo en js/app.js y sw.js. */
+(window.LOCALES = window.LOCALES || {})['es'] = {
+  appTitle: 'Comparador de Fletes',
+  appSubtitle: 'Descubre el flete más rentable por hora real — ETS2 y ATS',
+
+  settings: 'Ajustes',
+  language: 'Idioma',
+  timeScale: 'Escala de tiempo',
+  timeScaleHint: 'Segundos reales que equivalen a 1 minuto en el juego',
+  secondsShort: 's',
+  units: 'Unidades',
+  unitsMetric: 'Métrico (km, L)',
+  unitsImperial: 'Imperial (mi, gal)',
+  currency: 'Moneda',
+  fuelTitle: 'Combustible (opcional)',
+  fuelHint: 'Rellena los dos campos para incluir el coste del combustible y el beneficio. Déjalos vacíos para comparar solo por el valor del flete.',
+  consumptionMetric: 'Consumo medio (L/100 km)',
+  consumptionImperial: 'Consumo medio (mpg)',
+  priceMetric: 'Precio del combustible (por litro)',
+  priceImperial: 'Precio del combustible (por galón)',
+
+  trips: 'Viajes',
+  addTrip: 'Añadir viaje',
+  removeTrip: 'Quitar',
+  removeTripLabel: 'Quitar viaje {n}',
+  clearTrips: 'Borrar todo',
+  clearConfirm: '¿Borrar todos los viajes?',
+  tripN: 'Viaje {n}',
+
+  distance: 'Distancia ({unit})',
+  freight: 'Valor del flete ({currency})',
+  travelTime: 'Tiempo de viaje (en el juego)',
+  pickupTime: 'Tiempo hasta la carga (en el juego)',
+  optional: 'opcional',
+  hoursShort: 'h',
+  minutesShort: 'min',
+  hoursLabel: 'Horas',
+  minutesLabel: 'Minutos',
+
+  fillRequired: 'Rellena distancia, valor del flete y tiempo de viaje para ver los resultados.',
+
+  badgeBest: 'Más rentable',
+  rankBadge: '#{n}',
+  realTime: 'Tiempo real total',
+  perDistance: 'Valor por {unit}',
+  perHour: 'Valor por hora real',
+  fuelUsed: 'Combustible usado',
+  fuelCost: 'Coste de combustible',
+  profit: 'Beneficio',
+  profitPerDistance: 'Beneficio por {unit}',
+  profitPerHour: 'Beneficio por hora real',
+
+  ranking: 'Clasificación',
+  rankingByValue: 'Ordenado por valor por hora real',
+  rankingByProfit: 'Ordenado por beneficio por hora real',
+  percentOfBest: '{p}% del mejor',
+  bestLabel: 'mejor',
+
+  disclaimer: 'Proyecto de fans no oficial. Sin vínculo, aprobación ni conexión con SCS Software. Euro Truck Simulator 2 y American Truck Simulator son marcas de sus respectivos propietarios. No se usan logotipos ni arte oficiales.',
+  license: 'Licencia MIT'
+};
