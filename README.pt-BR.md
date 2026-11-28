@@ -6,18 +6,18 @@ Um app web instalável (PWA) que compara fretes do **Euro Truck Simulator 2** e 
 
 > **Projeto de fã não oficial.** Sem vínculo, aprovação ou conexão com a SCS Software. *Euro Truck Simulator 2* e *American Truck Simulator* são marcas de seus respectivos proprietários. Este projeto não usa logotipos nem artes oficiais.
 
-**App online:** `https://hallen013.github.io/freight-compare/` (troque pelo seu endereço depois de publicar)
+**App online:** `https://SEU-USUARIO.github.io/freight-compare/` (troque pelo seu endereço depois de publicar)
 
 ## 1. O que o app faz
 
 - Compara de **1 a 5 viagens** lado a lado (botões para adicionar e remover).
 - Para cada viagem, você informa a **distância**, o **valor do frete** e o **tempo de viagem no jogo** (horas e minutos). Opcionalmente, informa o **tempo no jogo até chegar à carga**, que entra no tempo total.
-- Converte o tempo do jogo em tempo real com uma **escala de tempo** ajustável (padrão: 4 segundos reais = 1 minuto no jogo).
+- Converte o tempo do jogo em tempo real com uma **escala de tempo** ajustável (padrão: 5 segundos reais = 1 minuto no jogo).
 - Mostra, por viagem: tempo real total, valor por km (ou milha) e **valor por hora real** (a métrica principal).
 - **Combustível opcional:** informe o consumo médio e o preço do combustível para ver também o combustível usado, o custo, o lucro, o lucro por km/milha e o **lucro por hora real**.
 - Destaca a viagem mais lucrativa e classifica todas as opções.
 - Interface em **português (Brasil), inglês (EUA) e espanhol**. Na primeira abertura usa o idioma do aparelho (inglês se não for nenhum dos três).
-- Unidades **métricas** (km, litros, L/100 km) ou **imperiais** (milhas, galões americanos, mpg); moeda **€** ou **US$** (só o símbolo).
+- Unidades **métricas** (km, litros, km/L) ou **imperiais** (milhas, galões americanos, mpg); moeda **€** ou **US$** (só o símbolo).
 - Instala como um app comum e funciona **100% offline**. Viagens e configurações ficam salvas só no seu aparelho (nada é enviado para lugar nenhum).
 - HTML, CSS e JavaScript puro: sem framework, sem servidor, sem etapa de build.
 
@@ -51,14 +51,14 @@ Depois do primeiro carregamento, o app funciona sem internet.
 
 1. **Preencha as viagens.** Para cada frete, digite a distância, o valor e o tempo de viagem no jogo. Se quiser contar também o tempo para chegar à carga, preencha o campo opcional *Tempo até a carga*. Viagens com algum campo obrigatório faltando aparecem como incompletas e ficam fora da comparação.
 2. **Troque o idioma** em *Configurações → Idioma*.
-3. **Ajuste a escala de tempo** em *Configurações → Escala de tempo*: quantos segundos reais equivalem a 1 minuto no jogo. O padrão é 4. Para calibrar no seu jogo, cronometre quantos segundos reais dura 1 minuto no jogo e digite esse número.
-4. **Escolha unidades e moeda.** Métrico usa km, litros e L/100 km; imperial usa milhas, galões americanos e mpg. A moeda só muda o símbolo exibido. Trocar a unidade muda os rótulos, mas **não converte** os números já digitados; digite as distâncias de novo ao trocar. Os valores de combustível são lembrados separadamente para cada sistema de unidades.
+3. **Ajuste a escala de tempo** em *Configurações → Escala de tempo*: quantos segundos reais equivalem a 1 minuto no jogo. O padrão é 5. Para calibrar no seu jogo, cronometre quantos segundos reais dura 1 minuto no jogo e digite esse número.
+4. **Escolha unidades e moeda.** Métrico usa km, litros e km/L; imperial usa milhas, galões americanos e mpg. A moeda só muda o símbolo exibido. Trocar a unidade muda os rótulos, mas **não converte** os números já digitados; digite as distâncias de novo ao trocar. Os valores de combustível são lembrados separadamente para cada sistema de unidades.
 5. **Informe o combustível (opcional).** Preencha **os dois** campos: consumo médio e preço. Se um deles estiver vazio, a comparação usa só o valor do frete.
 6. **Interprete os resultados.**
    - **Tempo real total** = (tempo de viagem + tempo até a carga) × escala de tempo.
    - **Valor por km/milha** = valor do frete ÷ distância.
    - **Valor por hora real** = valor do frete ÷ tempo real total em horas.
-   - Com combustível: **combustível usado** = distância × consumo (métrico) ou distância ÷ mpg (imperial); **custo** = combustível usado × preço; **lucro** = valor do frete − custo; além do lucro por km/milha e do **lucro por hora real**.
+   - Com combustível: **combustível usado** = distância ÷ consumo (km/L no métrico, mpg no imperial); **custo** = combustível usado × preço; **lucro** = valor do frete − custo; além do lucro por km/milha e do **lucro por hora real**.
    - A classificação usa o *lucro por hora real* quando o combustível está preenchido e o *valor por hora real* nos demais casos. A melhor viagem recebe destaque verde.
 
 Observações: o combustível é calculado só pela distância do frete (o trajeto até a carga soma tempo, mas não distância). Lucro negativo aparece em vermelho.

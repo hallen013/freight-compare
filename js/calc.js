@@ -11,7 +11,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var DEFAULT_SCALE = 4; // real seconds per 1 game minute
+  var DEFAULT_SCALE = 5; // real seconds per 1 game minute
 
   /** Parses a number from a string/number. Returns NaN when empty or invalid. */
   function num(v) {
@@ -92,8 +92,8 @@
     if (hasFuel(fuel)) {
       var cons = num(fuel.cons);
       var price = num(fuel.price);
-      // metric: cons = L/100 km, price per liter; imperial: cons = mpg (US), price per US gallon
-      var used = settings.units === 'imperial' ? distance / cons : (distance / 100) * cons;
+      // metric: cons = km/L, price per liter; imperial: cons = mpg (US), price per US gallon
+      var used = distance / cons; // km/L (metric) or mpg (imperial): distance ÷ efficiency
       var cost = used * price;
       var profit = freight - cost;
       r.fuelActive = true;

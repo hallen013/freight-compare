@@ -6,18 +6,18 @@ An installable web app (PWA) that compares freight jobs from **Euro Truck Simula
 
 > **Unofficial fan project.** Not affiliated with, endorsed by or connected to SCS Software. *Euro Truck Simulator 2* and *American Truck Simulator* are trademarks of their respective owners. This project does not use any official logos or artwork.
 
-**Live app:** `https://hallen013.github.io/freight-compare/` (replace with your own address after publishing)
+**Live app:** `https://YOUR-USERNAME.github.io/freight-compare/` (replace with your own address after publishing)
 
 ## 1. What it does
 
 - Compare **1 to 5 trips** side by side (add and remove with the buttons).
 - For each trip, enter the **distance**, the **freight value** and the **in-game travel time** (hours and minutes). Optionally add the **in-game time to reach the cargo**, which is included in the total time.
-- Converts in-game time to real time with an adjustable **time scale** (default: 4 real seconds = 1 game minute).
+- Converts in-game time to real time with an adjustable **time scale** (default: 5 real seconds = 1 game minute).
 - Shows, per trip: total real time, value per km (or mile) and **value per real hour** (the main metric).
 - **Optional fuel:** enter average consumption and fuel price to also get fuel used, fuel cost, profit, profit per km/mile and **profit per real hour**.
 - Highlights the most profitable trip and ranks all options.
 - Interface in **Portuguese (Brazil), English (US) and Spanish**. The device language is used on first launch (English if it is none of the three).
-- **Metric** (km, liters, L/100 km) or **imperial** (miles, US gallons, mpg) units; currency symbol **€** or **US$**.
+- **Metric** (km, liters, km/L) or **imperial** (miles, US gallons, mpg) units; currency symbol **€** or **US$**.
 - Installs like a normal app and works **100% offline**. Your trips and settings are saved on your device only (nothing is sent anywhere).
 - Plain HTML, CSS and JavaScript: no framework, no server, no build step.
 
@@ -51,14 +51,14 @@ After the first load the app works without an internet connection.
 
 1. **Fill in the trips.** For each job, type the distance, the freight value and the in-game travel time. If you also want to count the time to drive to the cargo, fill in the optional *Time to the cargo* field. Trips missing a required field are shown as incomplete and left out of the comparison.
 2. **Change the language** in *Settings → Language*.
-3. **Adjust the time scale** in *Settings → Time scale*: how many real seconds equal 1 game minute. The default is 4. To calibrate it for your own game, time how many real seconds one in-game minute takes and type that number.
-4. **Choose units and currency.** Metric uses km, liters and L/100 km; imperial uses miles, US gallons and mpg. The currency only changes the symbol shown. Changing units changes the labels but does **not** convert the numbers already typed, so re-enter the distances when you switch. Fuel values are remembered separately for each unit system.
+3. **Adjust the time scale** in *Settings → Time scale*: how many real seconds equal 1 game minute. The default is 5. To calibrate it for your own game, time how many real seconds one in-game minute takes and type that number.
+4. **Choose units and currency.** Metric uses km, liters and km/L; imperial uses miles, US gallons and mpg. The currency only changes the symbol shown. Changing units changes the labels but does **not** convert the numbers already typed, so re-enter the distances when you switch. Fuel values are remembered separately for each unit system.
 5. **Add fuel (optional).** Fill in **both** the average consumption and the fuel price. If either is empty, the comparison uses the freight value only.
 6. **Read the results.**
    - **Total real time** = (travel time + time to the cargo) × time scale.
    - **Value per km/mile** = freight value ÷ distance.
    - **Value per real hour** = freight value ÷ total real time in hours.
-   - With fuel: **fuel used** = distance × consumption (metric) or distance ÷ mpg (imperial); **fuel cost** = fuel used × price; **profit** = freight value − fuel cost; and the profit per km/mile and **profit per real hour**.
+   - With fuel: **fuel used** = distance ÷ consumption (km/L in metric, mpg in imperial); **fuel cost** = fuel used × price; **profit** = freight value − fuel cost; and the profit per km/mile and **profit per real hour**.
    - The ranking uses *profit per real hour* when fuel is filled in, and *value per real hour* otherwise. The best trip gets a green highlight.
 
 Notes: fuel is calculated from the freight distance only (the drive to the cargo adds time but no distance). A negative profit is shown in red.
