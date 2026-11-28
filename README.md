@@ -6,7 +6,7 @@ An installable web app (PWA) that compares freight jobs from **Euro Truck Simula
 
 > **Unofficial fan project.** Not affiliated with, endorsed by or connected to SCS Software. *Euro Truck Simulator 2* and *American Truck Simulator* are trademarks of their respective owners. This project does not use any official logos or artwork.
 
-**Live app:** `https://hallen013.github.io/freight-compare/` (replace with your own address after publishing)
+**Live app:** `https://hallen013.github.io/freight-compare/`
 
 ## 1. What it does
 
