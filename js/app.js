@@ -8,9 +8,13 @@
   var C = window.FreightCalc;
   var LOCALES = window.LOCALES || {};
   var SUPPORTED = ['pt-BR', 'en-US', 'es'];
-  var STORAGE_KEY = 'freightCompare.v1';
+  var STORAGE_KEY = 'freightCompare.v1'; // same key as v1.0x: old data is migrated on load
+  var DATA_VERSION = 2;
   var MAX_TRIPS = 5;
+  var MAX_SAMPLES = 20;
   var DESKTOP_QUERY = '(min-width: 900px)';
+  var UPDATE_CHECK_MS = 60 * 60 * 1000;
+  var CLASS_LABEL_KEYS = { light: 'classLight', medium: 'classMedium', heavy: 'classHeavy', superheavy: 'classSuperHeavy' };
 
   /* ---------------------------------------------------------------- state */
 
@@ -19,7 +23,7 @@
     idCounter += 1;
     return {
       id: Date.now().toString(36) + idCounter + Math.random().toString(36).slice(2, 6),
-      distance: '', freight: '', h: '', m: '', ph: '', pm: ''
+      distance: '', freight: '', weight: '', pickup: ''
     };
   }
 
@@ -30,12 +34,19 @@
     return 'en-US'; // English, or any other device language
   }
 
+  function defaultPaces() {
+    var p = {};
+    C.CLASSES.forEach(function (c) { p[c] = { manual: null, samples: [] }; });
+    return p;
+  }
+
   function defaultSettings() {
     return {
       lang: detectLang(),
-      scale: String(C.DEFAULT_SCALE),
       units: 'metric',
       currency: 'EUR',
+      fixedMin: String(C.DEFAULT_FIXED_SECONDS / 60),
+      paces: defaultPaces(),
       fuel: {
         metric: { cons: '', price: '' },
         imperial: { cons: '', price: '' }
@@ -47,10 +58,14 @@
     return v == null ? '' : String(v).slice(0, 20);
   }
 
+  function goodPace(n) {
+    return typeof n === 'number' && isFinite(n) && n > 0 && n < 1000;
+  }
+
   function sanitizeTrip(raw) {
     var t = newTrip();
     if (raw && typeof raw === 'object') {
-      ['distance', 'freight', 'h', 'm', 'ph', 'pm'].forEach(function (k) { t[k] = str(raw[k]); });
+      ['distance', 'freight', 'weight', 'pickup'].forEach(function (k) { t[k] = str(raw[k]); });
     }
     return t;
   }
@@ -68,9 +83,19 @@
           hadSavedData = true;
           var s = data.settings;
           if (SUPPORTED.indexOf(s.lang) >= 0) settings.lang = s.lang;
-          if (s.scale != null) settings.scale = str(s.scale);
           if (s.units === 'imperial') settings.units = 'imperial';
           if (s.currency === 'USD') settings.currency = 'USD';
+          if (s.fixedMin != null && data.v >= 2) settings.fixedMin = str(s.fixedMin);
+          if (s.paces && typeof s.paces === 'object') {
+            C.CLASSES.forEach(function (c) {
+              var p = s.paces[c];
+              if (!p || typeof p !== 'object') return;
+              if (goodPace(p.manual)) settings.paces[c].manual = p.manual;
+              if (Array.isArray(p.samples)) {
+                settings.paces[c].samples = p.samples.filter(goodPace).slice(-MAX_SAMPLES);
+              }
+            });
+          }
           if (s.fuel) {
             ['metric', 'imperial'].forEach(function (u) {
               if (s.fuel[u]) {
@@ -81,6 +106,7 @@
           }
         }
         if (data && Array.isArray(data.trips) && data.trips.length) {
+          // v1 trips only carry distance and freight; the weight is filled in again by the user
           trips = data.trips.slice(0, MAX_TRIPS).map(sanitizeTrip);
         }
       }
@@ -90,7 +116,7 @@
 
   function save() {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, settings: state.settings, trips: state.trips }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: DATA_VERSION, settings: state.settings, trips: state.trips }));
     } catch (e) { /* ignore (private mode, quota, ...) */ }
   }
 
@@ -121,22 +147,70 @@
     return formatters[k].format(n);
   }
 
+  function imperial() { return state.settings.units === 'imperial'; }
   function currencySymbol() { return state.settings.currency === 'USD' ? 'US$' : '€'; }
-  function distUnit() { return state.settings.units === 'imperial' ? 'mi' : 'km'; }
-  function volUnit() { return state.settings.units === 'imperial' ? 'gal' : 'L'; }
+  function distUnit() { return imperial() ? 'mi' : 'km'; }
+  function volUnit() { return imperial() ? 'gal' : 'L'; }
+  function weightUnit() { return imperial() ? 'lb' : 't'; }
 
   function fmtMoney(n) {
     var negative = n < 0 && Math.round(Math.abs(n) * 100) > 0;
-    return (negative ? '−' : '') + currencySymbol() + ' ' + fmtNumber(Math.abs(n), 2);
+    return (negative ? '−' : '') + currencySymbol() + ' ' + fmtNumber(Math.abs(n), 2);
   }
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
   function fmtDuration(seconds) {
     var p = C.splitSeconds(seconds);
-    if (p.h > 0) return p.h + ' ' + t('hoursShort') + ' ' + pad2(p.m) + ' ' + t('minutesShort');
-    if (p.m > 0) return p.m + ' ' + t('minutesShort') + ' ' + pad2(p.s) + ' ' + t('secondsShort');
-    return p.s + ' ' + t('secondsShort');
+    if (p.h > 0) return p.h + ' ' + t('hoursShort') + ' ' + pad2(p.m) + ' ' + t('minutesShort');
+    if (p.m > 0) return p.m + ' ' + t('minutesShort') + ' ' + pad2(p.s) + ' ' + t('secondsShort');
+    return p.s + ' ' + t('secondsShort');
+  }
+
+  /** Pace (s/km) as text: "2,57 min/100 km". */
+  function fmtPace(secPerKm) {
+    return fmtNumber(C.paceToDisplay(secPerKm, state.settings.units), 2) + ' ' + t('minutesShort') + '/100 ' + distUnit();
+  }
+
+  function className(cls) { return t(CLASS_LABEL_KEYS[cls]); }
+
+  /** Weight range text of a class in the active unit system. */
+  function rangeText(i) {
+    var limits = C.CLASS_LIMITS_T.map(function (x) {
+      var v = imperial() ? Math.round(x * C.LB_PER_TONNE) : x;
+      return fmtNumber(v, 0) + ' ' + weightUnit();
+    });
+    if (i === 0) return t('rangeUnder', { n: limits[0] });
+    if (i === C.CLASSES.length - 1) return t('rangeFrom', { n: limits[limits.length - 1] });
+    return t('rangeBetween', { a: limits[i - 1], b: limits[i] });
+  }
+
+  /* ----------------------------------------------------------------- paces */
+
+  /** Effective pace (s/km) of a class: the player's own edit, else the mean of calibrations, else the author's value. */
+  function effectivePace(cls) {
+    var p = state.settings.paces[cls];
+    if (p.manual > 0) return p.manual;
+    if (p.samples.length) return C.mean(p.samples);
+    return C.DEFAULT_PACES[cls];
+  }
+
+  function paceSource(cls) {
+    var p = state.settings.paces[cls];
+    if (p.manual > 0) return t('sourceManual');
+    if (p.samples.length) return t('sourceYours', { n: p.samples.length });
+    return t(C.ESTIMATED[cls] ? 'sourceEstimated' : 'sourceAuthor');
+  }
+
+  function paceIsCustom(cls) {
+    var p = state.settings.paces[cls];
+    return p.manual > 0 || p.samples.length > 0;
+  }
+
+  function allPaces() {
+    var o = {};
+    C.CLASSES.forEach(function (c) { o[c] = effectivePace(c); });
+    return o;
   }
 
   /* ------------------------------------------------------------- DOM utils */
@@ -165,36 +239,101 @@
     for (var i = 0; i < nodes.length; i++) {
       nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
     }
-    var imperial = s.units === 'imperial';
-    $('lblFuelCons').textContent = t(imperial ? 'consumptionImperial' : 'consumptionMetric');
-    $('lblFuelPrice').textContent = t(imperial ? 'priceImperial' : 'priceMetric');
+    $('lblFuelCons').textContent = t(imperial() ? 'consumptionImperial' : 'consumptionMetric');
+    $('lblFuelPrice').textContent = t(imperial() ? 'priceImperial' : 'priceMetric');
+    $('paceHint').textContent = t('paceHint', { unit: distUnit() });
+  }
+
+  function validateFixedField() {
+    var v = $('setFixed').value;
+    var bad = v.trim() !== '' && !(C.num(v) >= 0);
+    $('setFixed').classList.toggle('invalid', bad);
   }
 
   function syncSettingsInputs() {
     var s = state.settings;
     var fuel = s.fuel[s.units];
     $('setLang').value = s.lang;
-    $('setScale').value = s.scale;
     $('setUnits').value = s.units;
     $('setCurrency').value = s.currency;
     $('setFuelCons').value = fuel.cons;
     $('setFuelPrice').value = fuel.price;
-    validateScaleField();
+    $('setFixed').value = s.fixedMin;
+    validateFixedField();
+    renderPaceRows();
   }
 
-  function validateScaleField() {
-    var v = $('setScale').value;
-    var bad = v.trim() !== '' && !(C.num(v) > 0);
-    $('setScale').classList.toggle('invalid', bad);
+  /* ------------------------------------------------------------ pace rows */
+
+  var paceRefs = {};
+
+  function renderPaceRows() {
+    var box = $('paceRows');
+    clear(box);
+    paceRefs = {};
+    C.CLASSES.forEach(function (cls, i) {
+      var row = el('div', 'pace-row');
+      var id = 'pace-' + cls;
+
+      var head = el('div', 'pace-head');
+      var label = el('label', 'pace-name', className(cls));
+      label.htmlFor = id;
+      head.appendChild(label);
+      head.appendChild(el('span', 'pace-range', rangeText(i)));
+      row.appendChild(head);
+
+      var line = el('div', 'pace-line');
+      var input = el('input');
+      input.type = 'number';
+      input.id = id;
+      input.setAttribute('inputmode', 'decimal');
+      input.step = 'any';
+      input.min = '0';
+      input.setAttribute('data-class', cls);
+      var box2 = el('div', 'input-suffix');
+      box2.appendChild(input);
+      box2.appendChild(el('span', null, t('minutesShort') + '/100 ' + distUnit()));
+      line.appendChild(box2);
+
+      var restore = el('button', 'btn btn-ghost btn-small', t('restore'));
+      restore.type = 'button';
+      restore.setAttribute('data-class', cls);
+      restore.setAttribute('aria-label', t('restoreLabel', { 'class': className(cls) }));
+      line.appendChild(restore);
+      row.appendChild(line);
+
+      var tag = el('small', 'pace-source');
+      row.appendChild(tag);
+
+      box.appendChild(row);
+      paceRefs[cls] = { input: input, tag: tag, restore: restore };
+      refreshPaceRow(cls, true);
+    });
+  }
+
+  function refreshPaceRow(cls, writeInput) {
+    var ref = paceRefs[cls];
+    if (!ref) return;
+    if (writeInput) {
+      ref.input.value = String(Math.round(C.paceToDisplay(effectivePace(cls), state.settings.units) * 100) / 100);
+    }
+    ref.input.classList.remove('invalid');
+    ref.tag.textContent = paceSource(cls);
+    ref.tag.classList.toggle('is-custom', paceIsCustom(cls));
+    ref.restore.disabled = !paceIsCustom(cls);
   }
 
   /* ----------------------------------------------------------- trip cards */
 
-  function numberField(trip, field, labelText, suffixText) {
+  function numberField(trip, field, labelText, suffixText, optional) {
     var wrap = el('div', 'field');
     var id = 'trip-' + trip.id + '-' + field;
     var label = el('label', null, labelText);
     label.htmlFor = id;
+    if (optional) {
+      label.appendChild(document.createTextNode(' '));
+      label.appendChild(el('span', 'tag', t('optional')));
+    }
     var input = el('input');
     input.type = 'number';
     input.id = id;
@@ -211,34 +350,55 @@
     return wrap;
   }
 
-  function timeGroup(trip, hField, mField, legendText, optional) {
-    var fs = el('fieldset', 'time-group');
-    var legend = el('legend', null, legendText);
-    if (optional) {
-      legend.appendChild(document.createTextNode(' '));
-      legend.appendChild(el('span', 'tag', t('optional')));
-    }
-    fs.appendChild(legend);
+  function buildCalibration(trip) {
+    var area = el('div', 'calib-area');
+
+    var toggle = el('button', 'btn btn-ghost btn-small', t('calibrate'));
+    toggle.type = 'button';
+    toggle.setAttribute('data-action', 'calib-toggle');
+    toggle.setAttribute('aria-expanded', 'false');
+    area.appendChild(toggle);
+
+    var panel = el('div', 'calib-panel');
+    panel.hidden = true;
+    panel.appendChild(el('p', 'hint', t('calibrateHelp')));
 
     var row = el('div', 'time-row');
-    [[hField, 'hoursLabel', 'hoursShort'], [mField, 'minutesLabel', 'minutesShort']].forEach(function (cfg) {
-      var box = el('div', 'input-suffix');
+    [['calMin', 'calibrateMinutes'], ['calSec', 'calibrateSeconds']].forEach(function (cfg) {
+      var f = el('div', 'field');
+      var lab = el('label', null, t(cfg[1]));
       var input = el('input');
       input.type = 'number';
       input.id = 'trip-' + trip.id + '-' + cfg[0];
+      lab.htmlFor = input.id;
       input.setAttribute('inputmode', 'numeric');
       input.step = '1';
       input.min = '0';
       input.placeholder = '0';
-      input.value = trip[cfg[0]];
-      input.setAttribute('data-field', cfg[0]);
-      input.setAttribute('aria-label', legendText + ' — ' + t(cfg[1]));
-      box.appendChild(input);
-      box.appendChild(el('span', null, t(cfg[2])));
-      row.appendChild(box);
+      input.setAttribute('data-cal', cfg[0]);
+      f.appendChild(lab);
+      f.appendChild(input);
+      row.appendChild(f);
     });
-    fs.appendChild(row);
-    return fs;
+    panel.appendChild(row);
+
+    var actions = el('div', 'calib-actions');
+    var saveBtn = el('button', 'btn btn-primary btn-small', t('calibrateSave'));
+    saveBtn.type = 'button';
+    saveBtn.setAttribute('data-action', 'calib-save');
+    var closeBtn = el('button', 'btn btn-ghost btn-small', t('calibrateCancel'));
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('data-action', 'calib-close');
+    actions.appendChild(saveBtn);
+    actions.appendChild(closeBtn);
+    panel.appendChild(actions);
+
+    var msg = el('p', 'calib-msg');
+    msg.setAttribute('role', 'status');
+    panel.appendChild(msg);
+
+    area.appendChild(panel);
+    return area;
   }
 
   function buildCard(trip, index) {
@@ -259,11 +419,12 @@
     var fields = el('div', 'trip-fields');
     fields.appendChild(numberField(trip, 'distance', t('distance', { unit: distUnit() }), distUnit()));
     fields.appendChild(numberField(trip, 'freight', t('freight', { currency: currencySymbol() }), currencySymbol()));
-    fields.appendChild(timeGroup(trip, 'h', 'm', t('travelTime'), false));
-    fields.appendChild(timeGroup(trip, 'ph', 'pm', t('pickupTime'), true));
+    fields.appendChild(numberField(trip, 'weight', t('weight', { unit: weightUnit() }), weightUnit()));
+    fields.appendChild(numberField(trip, 'pickup', t('pickupDistance', { unit: distUnit() }), distUnit(), true));
     card.appendChild(fields);
 
     card.appendChild(el('div', 'result'));
+    card.appendChild(buildCalibration(trip));
     return card;
   }
 
@@ -279,7 +440,12 @@
 
   function calcSettings() {
     var s = state.settings;
-    return { scale: s.scale, units: s.units, fuel: s.fuel[s.units] };
+    return {
+      units: s.units,
+      fixedSeconds: C.fixedSecondsFrom(s.fixedMin),
+      paces: allPaces(),
+      fuel: s.fuel[s.units]
+    };
   }
 
   function metricRow(label, value, extraClass) {
@@ -307,6 +473,8 @@
       badges.appendChild(el('span', 'badge badge-rank', t('rankBadge', { n: rank.rankOf[index] })));
       if (isBest) badges.appendChild(el('span', 'badge badge-best', t('badgeBest')));
     }
+    var clsText = className(r.cls) + (C.ESTIMATED[r.cls] && !paceIsCustom(r.cls) ? ' · ' + t('sourceEstimated') : '');
+    badges.appendChild(el('span', 'badge badge-class', clsText));
 
     var perH = '/' + t('hoursShort');
     var primaryKey = C.rankingKey(r.fuelActive);
@@ -320,13 +488,19 @@
     list.appendChild(metricRow(t('perDistance', { unit: distUnit() }), fmtMoney(r.perDistance) + '/' + distUnit()));
     if (r.fuelActive) {
       list.appendChild(metricRow(t('perHour'), fmtMoney(r.perHour) + perH));
-      list.appendChild(metricRow(t('fuelUsed'), fmtNumber(r.fuelUsed, 1) + ' ' + volUnit()));
+      list.appendChild(metricRow(t('fuelUsed'), fmtNumber(r.fuelUsed, 1) + ' ' + volUnit()));
       list.appendChild(metricRow(t('fuelCost'), fmtMoney(r.fuelCost)));
       list.appendChild(metricRow(t('profit'), fmtMoney(r.profit), r.profit < 0 ? 'neg' : ''));
       list.appendChild(metricRow(t('profitPerDistance', { unit: distUnit() }),
         fmtMoney(r.profitPerDistance) + '/' + distUnit(), r.profitPerDistance < 0 ? 'neg' : ''));
     }
     box.appendChild(list);
+
+    box.appendChild(el('p', 'detail', t('realTimeBreakdown', {
+      fixed: fmtDuration(r.fixedSeconds),
+      road: fmtDuration(r.roadSeconds)
+    })));
+    box.appendChild(el('p', 'detail', t('paceUsed', { pace: fmtPace(r.pace), source: paceSource(r.cls) })));
   }
 
   function renderRanking(results, rank, multi) {
@@ -387,6 +561,51 @@
     renderTrips();
   }
 
+  /* ---------------------------------------------------------- calibration */
+
+  function calibrateFromCard(card) {
+    var idx = findTrip(card.getAttribute('data-id'));
+    var msg = card.querySelector('.calib-msg');
+    msg.classList.remove('ok');
+    if (idx < 0) return;
+    var trip = state.trips[idx];
+
+    var distance = C.num(trip.distance);
+    var weight = C.num(trip.weight);
+    var cls = C.classify(C.weightToTonnes(weight, state.settings.units));
+    if (!(distance > 0) || !cls) {
+      msg.textContent = t('calibrateNeed');
+      return;
+    }
+
+    var mins = C.numOrZero(card.querySelector('[data-cal="calMin"]').value);
+    var secs = C.numOrZero(card.querySelector('[data-cal="calSec"]').value);
+    var real = Math.max(0, mins) * 60 + Math.max(0, secs);
+    if (!(real > 0)) {
+      msg.textContent = t('calibrateEnterTime');
+      return;
+    }
+
+    var fixed = C.fixedSecondsFrom(state.settings.fixedMin);
+    var pace = C.calibratePace(real, fixed, C.distanceToKm(distance, state.settings.units));
+    if (pace === null || !goodPace(pace)) {
+      msg.textContent = t('calibrateTooShort', { fixed: fmtDuration(fixed) });
+      return;
+    }
+
+    var p = state.settings.paces[cls];
+    p.samples.push(pace);
+    if (p.samples.length > MAX_SAMPLES) p.samples = p.samples.slice(-MAX_SAMPLES);
+    p.manual = null; // the new measurement takes over from a typed value
+    save();
+    refreshPaceRow(cls, true);
+    updateAll();
+
+    // updateAll() does not rebuild the card, so the message element is still the same one
+    msg.textContent = t('calibrateSaved', { pace: fmtPace(effectivePace(cls)), 'class': className(cls), n: p.samples.length });
+    msg.classList.add('ok');
+  }
+
   /* --------------------------------------------------------------- events */
 
   function findTrip(id) {
@@ -409,14 +628,30 @@
   });
 
   $('trips').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-action="remove"]');
-    if (!btn || state.trips.length <= 1) return;
+    var btn = e.target.closest && e.target.closest('[data-action]');
+    if (!btn) return;
     var card = btn.closest('.trip');
-    var idx = findTrip(card.getAttribute('data-id'));
-    if (idx < 0) return;
-    state.trips.splice(idx, 1);
-    save();
-    renderTrips();
+    if (!card) return;
+    var action = btn.getAttribute('data-action');
+
+    if (action === 'remove') {
+      if (state.trips.length <= 1) return;
+      var idx = findTrip(card.getAttribute('data-id'));
+      if (idx < 0) return;
+      state.trips.splice(idx, 1);
+      save();
+      renderTrips();
+    } else if (action === 'calib-toggle') {
+      var panel = card.querySelector('.calib-panel');
+      panel.hidden = !panel.hidden;
+      btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      card.querySelector('.calib-msg').textContent = '';
+    } else if (action === 'calib-close') {
+      card.querySelector('.calib-panel').hidden = true;
+      card.querySelector('[data-action="calib-toggle"]').setAttribute('aria-expanded', 'false');
+    } else if (action === 'calib-save') {
+      calibrateFromCard(card);
+    }
   });
 
   $('btnAdd').addEventListener('click', function () {
@@ -457,9 +692,9 @@
     renderAll();
   });
 
-  $('setScale').addEventListener('input', function (e) {
-    state.settings.scale = str(e.target.value);
-    validateScaleField();
+  $('setFixed').addEventListener('input', function (e) {
+    state.settings.fixedMin = str(e.target.value);
+    validateFixedField();
     save();
     updateAll();
   });
@@ -476,6 +711,51 @@
     updateAll();
   });
 
+  /* Pace inputs: a typed value overrides the author's/calibrated one; empty falls back to it. */
+  $('paceRows').addEventListener('input', function (e) {
+    var cls = e.target.getAttribute && e.target.getAttribute('data-class');
+    if (!cls || !state.settings.paces[cls] || e.target.tagName !== 'INPUT') return;
+    var raw = e.target.value;
+    var p = state.settings.paces[cls];
+    if (raw.trim() === '') {
+      p.manual = null;
+      e.target.classList.remove('invalid');
+    } else {
+      var n = C.num(raw);
+      if (!(n > 0)) {
+        e.target.classList.add('invalid');
+        return;
+      }
+      var pace = C.displayToPace(n, state.settings.units);
+      if (!goodPace(pace)) {
+        e.target.classList.add('invalid');
+        return;
+      }
+      p.manual = pace;
+      e.target.classList.remove('invalid');
+    }
+    save();
+    refreshPaceRow(cls, false);
+    updateAll();
+  });
+
+  /* When the field loses focus, show the value actually in use. */
+  $('paceRows').addEventListener('change', function (e) {
+    var cls = e.target.getAttribute && e.target.getAttribute('data-class');
+    if (cls && paceRefs[cls] && e.target.tagName === 'INPUT') refreshPaceRow(cls, true);
+  });
+
+  $('paceRows').addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('button[data-class]');
+    if (!btn) return;
+    var cls = btn.getAttribute('data-class');
+    if (!state.settings.paces[cls]) return;
+    state.settings.paces[cls] = { manual: null, samples: [] };
+    save();
+    refreshPaceRow(cls, true);
+    updateAll();
+  });
+
   /* The settings panel is always open on wide screens and collapsible on phones. */
   var desktop = window.matchMedia(DESKTOP_QUERY);
   function syncSettingsOpen() {
@@ -484,14 +764,38 @@
   if (desktop.addEventListener) desktop.addEventListener('change', syncSettingsOpen);
   else if (desktop.addListener) desktop.addListener(syncSettingsOpen);
 
+  /* ------------------------------------------------- offline + new version */
+
+  function showUpdateBanner() {
+    $('updateBanner').hidden = false;
+  }
+
+  $('btnUpdate').addEventListener('click', function () { window.location.reload(); });
+
+  function setupServiceWorker() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+
+    // A controller at load time means this is not the first visit: a later change of controller is a new version.
+    // (On the very first visit the worker also takes control, and that must not show the banner.)
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController) showUpdateBanner();
+    });
+
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        function check() { reg.update().catch(function () { /* offline */ }); }
+        setInterval(check, UPDATE_CHECK_MS);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') check();
+        });
+      }).catch(function () { /* offline mode unavailable */ });
+    });
+  }
+
   /* ----------------------------------------------------------------- init */
 
   renderAll();
   $('settings').open = desktop.matches || !hadSavedData; // phones: collapsed once the user has set things up
-
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* offline mode unavailable */ });
-    });
-  }
+  setupServiceWorker();
 })();

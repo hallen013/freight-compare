@@ -7,7 +7,7 @@
  * IMPORTANT: whenever you change any file of the app, increase CACHE_VERSION below.
  * That is what makes installed copies fetch the new files.
  */
-var CACHE_VERSION = 'v1.01';
+var CACHE_VERSION = 'v1.1.0';
 var CACHE_NAME = 'freight-compare-' + CACHE_VERSION;
 
 var APP_FILES = [

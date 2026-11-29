@@ -20,6 +20,11 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="updateBanner" class="update-banner" role="status" hidden>
+    <span id="updateText" data-i18n="updateAvailable">A new version is available.</span>
+    <button type="button" id="btnUpdate" class="btn btn-primary btn-small" data-i18n="updateButton">Reload to update</button>
+  </div>
+
   <header class="app-header">
     <div class="wrap">
       <h1 id="appTitle" data-i18n="appTitle">Freight Compare</h1>
@@ -43,19 +48,10 @@
         </div>
 
         <div class="field">
-          <label for="setScale" data-i18n="timeScale">Time scale</label>
-          <div class="input-suffix">
-            <input id="setScale" type="number" inputmode="decimal" step="any" min="0.1" placeholder="5">
-            <span data-i18n="secondsShort">sec</span>
-          </div>
-          <small class="hint" data-i18n="timeScaleHint"></small>
-        </div>
-
-        <div class="field">
           <label for="setUnits" data-i18n="units">Units</label>
           <select id="setUnits">
-            <option value="metric" data-i18n="unitsMetric">Metric (km, L)</option>
-            <option value="imperial" data-i18n="unitsImperial">Imperial (mi, gal)</option>
+            <option value="metric" data-i18n="unitsMetric">Metric (km, L, t)</option>
+            <option value="imperial" data-i18n="unitsImperial">Imperial (mi, gal, lb)</option>
           </select>
         </div>
 
@@ -68,7 +64,7 @@
         </div>
       </div>
 
-      <fieldset class="fuel">
+      <fieldset class="block">
         <legend data-i18n="fuelTitle">Fuel (optional)</legend>
         <p class="hint" data-i18n="fuelHint"></p>
         <div class="settings-grid">
@@ -81,6 +77,29 @@
             <input id="setFuelPrice" type="number" inputmode="decimal" step="any" min="0">
           </div>
         </div>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend data-i18n="paceTitle">Real time</legend>
+        <p class="hint" data-i18n="paceIntro"></p>
+
+        <div class="field spaced">
+          <label for="setFixed" data-i18n="fixedTime">Fixed time per trip</label>
+          <div class="input-suffix">
+            <input id="setFixed" type="number" inputmode="decimal" step="any" min="0" placeholder="5">
+            <span data-i18n="minutesShort">min</span>
+          </div>
+          <small class="hint" data-i18n="fixedTimeHint"></small>
+        </div>
+
+        <h3 class="subhead" data-i18n="paceHeader">Pace per weight class</h3>
+        <p id="paceHint" class="hint"></p>
+        <div id="paceRows" class="pace-rows"></div>
+
+        <details class="author-note">
+          <summary data-i18n="authorNoteTitle">About the author’s values</summary>
+          <p class="hint" data-i18n="authorNote"></p>
+        </details>
       </fieldset>
     </details>
 

@@ -17,6 +17,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -35,6 +37,24 @@ body {
   margin: 0 auto;
   padding: 0 16px;
 }
+
+/* ---------- update banner ---------- */
+
+.update-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.update-banner .btn-primary { background: var(--accent-ink); color: var(--accent); }
 
 /* ---------- header / footer ---------- */
 
@@ -77,6 +97,8 @@ body {
   .settings {
     position: sticky;
     top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
   }
   .settings > summary {
     pointer-events: none;
@@ -134,16 +156,48 @@ h2 { margin: 0; font-size: 1.2rem; }
 @media (min-width: 900px) {
   .settings-grid { grid-template-columns: 1fr; }
 }
-.fuel {
+.settings > .settings-grid > .field:nth-child(2) { grid-column: 1 / -1; }
+.block {
   margin: 16px 0 0;
   padding: 12px 0 0;
   border: 0;
   border-top: 1px solid var(--border);
+  min-width: 0;
 }
-.fuel legend {
+.block legend {
   padding: 0 8px 0 0;
   font-weight: 650;
+  font-size: 1rem;
+  color: var(--text);
 }
+.spaced { margin-top: 12px; }
+.subhead { margin: 16px 0 0; font-size: 0.95rem; }
+
+/* ---------- pace rows ---------- */
+
+.pace-rows { display: grid; gap: 10px; margin-top: 10px; }
+.pace-row {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.pace-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.pace-name { color: var(--text); font-weight: 650; }
+.pace-range { color: var(--muted); font-size: 0.8rem; text-align: right; }
+.pace-line { display: flex; gap: 8px; align-items: center; }
+.pace-line .input-suffix { flex: 1 1 auto; }
+.pace-source { display: block; margin-top: 6px; color: var(--muted); font-size: 0.78rem; }
+.pace-source.is-custom { color: var(--accent); }
+
+.author-note { margin-top: 14px; }
+.author-note > summary { cursor: pointer; color: var(--muted); font-size: 0.86rem; }
 
 /* ---------- form controls ---------- */
 
@@ -235,7 +289,7 @@ input.invalid { border-color: var(--bad); }
   gap: 10px;
   margin-bottom: 12px;
 }
-.trip-title { margin: 0; font-size: 1.05rem; }
+.trip-title { margin: 0; font-size: 1.05rem; white-space: nowrap; }
 .badges { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; }
 .badge {
   font-size: 0.75rem;
@@ -246,21 +300,14 @@ input.invalid { border-color: var(--bad); }
   color: var(--muted);
 }
 .badge-best { background: var(--good); color: #04180e; }
+.badge-class { border: 1px solid var(--border); background: transparent; }
 
 .trip-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.time-group {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.time-group legend { padding: 0; margin-bottom: 5px; }
-.time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
 .tag {
   font-size: 0.7rem;
   padding: 1px 6px;
@@ -307,6 +354,15 @@ input.invalid { border-color: var(--bad); }
 .metric dt { color: var(--muted); }
 .metric dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .metric.neg dd { color: var(--bad); }
+.detail { margin: 8px 0 0; color: var(--muted); font-size: 0.82rem; }
+
+/* ---------- calibration ---------- */
+
+.calib-area { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.calib-panel { margin-top: 10px; }
+.calib-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.calib-msg { margin: 10px 0 0; font-size: 0.86rem; color: var(--bad); min-height: 1.2em; }
+.calib-msg.ok { color: var(--good); }
 
 /* ---------- ranking ---------- */
 
