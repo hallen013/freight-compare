@@ -29,7 +29,7 @@
   hoursShort: 'h',
   secondsShort: 's',
   paceHeader: 'Ritmo por faixa de peso',
-  paceHint: 'Minutos reais por 100 {unit}, além do tempo fixo.',
+  paceHint: 'Segundos reais por {unit}, além do tempo fixo.',
   classLight: 'Leve',
   classMedium: 'Média',
   classHeavy: 'Pesada',

@@ -53,12 +53,12 @@ Depois do primeiro carregamento, o app funciona sem internet.
 1. **Preencha as viagens.** Para cada frete, digite a distância, o valor do frete e o peso da carga (todos aparecem na tela do frete). Viagens sem um desses campos aparecem como incompletas e ficam fora da comparação. Se a carga estiver longe, preencha a *Distância até a carga* (opcional).
 2. **Confira a faixa de peso.** Cada viagem mostra a faixa em uma etiqueta:
 
-   | Faixa | Peso da carga | Ritmo padrão (tempo real, além do tempo fixo) |
+   | Faixa | Peso da carga | Ritmo padrão (segundos reais, além do tempo fixo) |
    |---|---|---|
-   | Leve | menos de 15 t | 2,57 min por 100 km |
-   | Média | 15 t a menos de 25 t | 4,33 min por 100 km |
-   | Pesada | 25 t a menos de 40 t | 4,90 min por 100 km |
-   | Muito pesada | 40 t ou mais | 5,18 min por 100 km (**estimado**, não medido) |
+   | Leve | menos de 15 t | 1,54 s por km |
+   | Média | 15 t a menos de 25 t | 2,60 s por km |
+   | Pesada | 25 t a menos de 40 t | 2,94 s por km |
+   | Muito pesada | 40 t ou mais | 3,11 s por km (**estimado**, não medido) |
 
    Em unidades imperiais os mesmos limites aparecem em libras (convertidos de toneladas).
 3. **Defina o seu ritmo (recomendado).** Os valores padrão são do autor (veja a seção 4) e os seus provavelmente serão diferentes. No cartão de qualquer viagem, toque em **Calibrar com esta viagem**, digite o tempo real do seu cronômetro e toque em **Salvar como meu ritmo**. Comece o cronômetro quando sair com o reboque engatado e pare perto da vaga. **Não** inclua o trajeto até a carga. O ritmo daquela faixa de peso é atualizado (várias calibrações da mesma faixa são calculadas em média). Você também pode digitar o ritmo direto em *Configurações → Tempo real*, e **Restaurar** devolve o valor do autor.

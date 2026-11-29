@@ -53,12 +53,12 @@ Después de la primera carga, la app funciona sin conexión a internet.
 1. **Rellena los viajes.** Para cada flete, escribe la distancia, el valor del flete y el peso de la carga (todos aparecen en la pantalla del flete). Los viajes a los que les falte alguno de esos campos se muestran como incompletos y quedan fuera de la comparación. Si la carga está lejos, rellena la *Distancia hasta la carga* (opcional).
 2. **Revisa la categoría de peso.** Cada viaje muestra su categoría en una etiqueta:
 
-   | Categoría | Peso de la carga | Ritmo por defecto (tiempo real, además del tiempo fijo) |
+   | Categoría | Peso de la carga | Ritmo por defecto (segundos reales, además del tiempo fijo) |
    |---|---|---|
-   | Ligera | menos de 15 t | 2,57 min por cada 100 km |
-   | Media | 15 t a menos de 25 t | 4,33 min por cada 100 km |
-   | Pesada | 25 t a menos de 40 t | 4,90 min por cada 100 km |
-   | Muy pesada | 40 t o más | 5,18 min por cada 100 km (**estimado**, no medido) |
+   | Ligera | menos de 15 t | 1,54 s por km |
+   | Media | 15 t a menos de 25 t | 2,60 s por km |
+   | Pesada | 25 t a menos de 40 t | 2,94 s por km |
+   | Muy pesada | 40 t o más | 3,11 s por km (**estimado**, no medido) |
 
    En unidades imperiales los mismos límites se muestran en libras (convertidos desde toneladas).
 3. **Define tu propio ritmo (recomendado).** Los valores por defecto son los del autor (consulta la sección 4) y los tuyos probablemente serán distintos. En la tarjeta de cualquier viaje, pulsa **Calibrar con este viaje**, escribe el tiempo real de tu cronómetro y pulsa **Guardar como mi ritmo**. Pon en marcha el cronómetro cuando salgas con el remolque enganchado y páralo cerca de la plaza de aparcamiento. **No** incluyas el trayecto hasta la carga. Se actualiza el ritmo de esa categoría (varias calibraciones de la misma categoría se promedian). También puedes escribir el ritmo directamente en *Ajustes → Tiempo real*, y **Restaurar** devuelve el valor del autor.

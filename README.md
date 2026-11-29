@@ -53,12 +53,12 @@ After the first load the app works without an internet connection.
 1. **Fill in the trips.** For each job, type the distance, the freight value and the cargo weight (all shown in the job screen). Trips missing one of these are shown as incomplete and left out of the comparison. If the cargo is far from you, fill in the optional *Distance to the cargo*.
 2. **Check the weight class.** Each trip shows its class as a badge:
 
-   | Class | Cargo weight | Default pace (real time, on top of the fixed time) |
+   | Class | Cargo weight | Default pace (real seconds, on top of the fixed time) |
    |---|---|---|
-   | Light | under 15 t | 2.57 min per 100 km |
-   | Medium | 15 t to under 25 t | 4.33 min per 100 km |
-   | Heavy | 25 t to under 40 t | 4.90 min per 100 km |
-   | Super heavy | 40 t or more | 5.18 min per 100 km (**estimated**, not measured) |
+   | Light | under 15 t | 1.54 s per km |
+   | Medium | 15 t to under 25 t | 2.60 s per km |
+   | Heavy | 25 t to under 40 t | 2.94 s per km |
+   | Super heavy | 40 t or more | 3.11 s per km (**estimated**, not measured) |
 
    In imperial units the same limits are shown in pounds (converted from tonnes).
 3. **Set your own pace (recommended).** The default values are the author's (see section 4) and yours will probably differ. In any trip card, press **Calibrate with this trip**, type the real time from your stopwatch and press **Save as my pace**. Start the stopwatch when you drive off with the trailer attached and stop it near the parking spot. Do **not** include the drive to the cargo. The pace of that weight class is updated (several calibrations of the same class are averaged). You can also type a pace directly in *Settings → Real time*, and **Restore** brings back the author's value.

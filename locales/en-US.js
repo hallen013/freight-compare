@@ -29,7 +29,7 @@
   hoursShort: 'h',
   secondsShort: 's',
   paceHeader: 'Pace per weight class',
-  paceHint: 'Real minutes per 100 {unit}, on top of the fixed time.',
+  paceHint: 'Real seconds per {unit}, on top of the fixed time.',
   classLight: 'Light',
   classMedium: 'Medium',
   classHeavy: 'Heavy',

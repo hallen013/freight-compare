@@ -96,16 +96,14 @@
     return n >= 0 ? n * 60 : DEFAULT_FIXED_SECONDS;
   }
 
-  /** Pace in real seconds per km  →  minutes per 100 km (or per 100 mi), for display. */
+  /** Pace in real seconds per km  →  real seconds per km (metric) or per mile (imperial), for display. */
   function paceToDisplay(secPerKm, units) {
-    var perUnit = isImperial(units) ? secPerKm * KM_PER_MILE : secPerKm;
-    return (perUnit * 100) / 60;
+    return isImperial(units) ? secPerKm * KM_PER_MILE : secPerKm;
   }
 
-  /** Minutes per 100 km (or per 100 mi)  →  real seconds per km. Inverse of paceToDisplay. */
-  function displayToPace(minPer100, units) {
-    var perUnit = (minPer100 * 60) / 100;
-    return isImperial(units) ? perUnit / KM_PER_MILE : perUnit;
+  /** Real seconds per km (or per mile)  →  real seconds per km. Inverse of paceToDisplay. */
+  function displayToPace(secPerUnit, units) {
+    return isImperial(units) ? secPerUnit / KM_PER_MILE : secPerUnit;
   }
 
   /**

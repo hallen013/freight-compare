@@ -167,9 +167,9 @@
     return p.s + ' ' + t('secondsShort');
   }
 
-  /** Pace (s/km) as text: "2,57 min/100 km". */
+  /** Pace (s/km) as text: "1,54 s/km". */
   function fmtPace(secPerKm) {
-    return fmtNumber(C.paceToDisplay(secPerKm, state.settings.units), 2) + ' ' + t('minutesShort') + '/100 ' + distUnit();
+    return fmtNumber(C.paceToDisplay(secPerKm, state.settings.units), 2) + ' ' + t('secondsShort') + '/' + distUnit();
   }
 
   function className(cls) { return t(CLASS_LABEL_KEYS[cls]); }
@@ -292,7 +292,7 @@
       input.setAttribute('data-class', cls);
       var box2 = el('div', 'input-suffix');
       box2.appendChild(input);
-      box2.appendChild(el('span', null, t('minutesShort') + '/100 ' + distUnit()));
+      box2.appendChild(el('span', null, t('secondsShort') + '/' + distUnit()));
       line.appendChild(box2);
 
       var restore = el('button', 'btn btn-ghost btn-small', t('restore'));

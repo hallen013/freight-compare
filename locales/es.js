@@ -29,7 +29,7 @@
   hoursShort: 'h',
   secondsShort: 's',
   paceHeader: 'Ritmo por categoría de peso',
-  paceHint: 'Minutos reales por cada 100 {unit}, además del tiempo fijo.',
+  paceHint: 'Segundos reales por {unit}, además del tiempo fijo.',
   classLight: 'Ligera',
   classMedium: 'Media',
   classHeavy: 'Pesada',
